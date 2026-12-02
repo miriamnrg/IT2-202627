@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repetisjon OOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig, presis øvingshefte for 18-åringer – ingen pynt, alt handler om å prøve selv.
+   IDEA: et oppgavehefte til terminprøve: nummererte oppgaver, kodeutskrift med linjenummer, fasit bak en flik.
+   PICTURE: selve oppgavene – flervalg og kodekort er bildet; poengtavla øverst viser fremgang.
+   COLOUR and TYPE: is (#dff1f7) og blekk (#06222e), én rosa aksent (#ff2e7e) for valg/feil; Space Grotesk + Inter + JetBrains Mono.
+   LAYOUT: smal lesekolonne (maks 860px), faner for del A/B, filterbrikker, kort stablet i én kolonne. */
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0c3242);
+--muted:light-dark(#46606b,#9fc0cc);--line:light-dark(#b9dbe6,#1d4b5c);--pink:#ff2e7e;--pinksoft:light-dark(#ffe3ee,#4a1730);
+--ok:light-dark(#0b7a55,#5fd3a6);--oksoft:light-dark(#dcf5ea,#123d30);--code:#06222e;--codeink:#dff1f7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,46px);text-wrap:balance}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.9em;background:light-dark(#eaf6fa,#123b4b);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:clamp(28px,5vw,56px) 0 20px}
+.lead{color:var(--muted);max-width:62ch;margin:12px 0 0}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile b{font:600 clamp(26px,4vw,34px)/1 "Space Grotesk",sans-serif}
+.tile span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink);width:0;transition:width .3s}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:20px}
+nav.tabs .wrap{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-block:10px}
+.tab,.chip,.btn{font:500 15px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab:focus-visible,.chip:focus-visible,.btn:focus-visible,.opt:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.spacer{flex:1}
+.reset{font-size:14px;padding:8px 14px;min-height:40px;background:transparent}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+.chip{font-size:14px;padding:8px 14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--pinksoft);border-color:var(--pink)}
+.hint{color:var(--muted);font-size:15px;margin:8px 0 0}
+section{padding-bottom:64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);margin-top:16px}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.num{font:600 14px "Space Grotesk",sans-serif;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px}
+.type{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.card h3{font-size:20px}
+.q{margin:10px 0 0}
+pre.code{background:var(--code);color:var(--codeink);border-radius:10px;padding:14px 0;margin:14px 0 0;overflow-x:auto;font-size:14px;line-height:1.6}
+pre.code .l{display:block;padding:0 16px 0 0;white-space:pre}
+pre.code .l::before{content:attr(data-n);display:inline-block;width:3.2em;padding-right:1em;text-align:right;color:#5f8796;user-select:none}
+.k{color:#ff7fae}.s{color:#9be8c7}.c{color:#7fa3b1;font-style:italic}.n{color:#ffd479}.f{color:#8fd3ff}
+pre.out{background:light-dark(#f2f9fb,#0a2a37);border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:8px 0 0;font-size:14px;white-space:pre-wrap}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{text-align:left;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:44px;cursor:pointer;display:flex;gap:10px}
+.opt b{font-family:"Space Grotesk",sans-serif;flex:none}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt.right{background:var(--oksoft);border-color:var(--ok)}
+.opt.wrong{background:var(--pinksoft);border-color:var(--pink)}
+.opt[disabled]{cursor:default}
+.fb{margin:12px 0 0;padding:12px 14px;border-radius:10px;border-left:4px solid var(--ok);background:var(--oksoft)}
+.fb.no{border-color:var(--pink);background:var(--pinksoft)}
+label.lbl{display:block;font-weight:500;margin:16px 0 6px}
+textarea{width:100%;min-height:120px;font:15px/1.5 "JetBrains Mono",monospace;color:var(--ink);background:light-dark(#f7fcfd,#08293a);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{border-radius:10px;font-size:15px}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.done{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:44px}
+.done input{width:22px;height:22px;accent-color:var(--pink)}
+.sol{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.sol h4{font:600 15px "Space Grotesk",sans-serif;margin:12px 0 0}
+.sol p,.sol ul,.sol ol{margin:8px 0 0}
+.sol li{margin-top:4px}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:light-dark(#eef8fb,#123b4b)}
+.opt .box{flex:none;width:20px;height:20px;border:2px solid var(--muted);border-radius:50%;margin-top:1px}
+.opt.multi .box{border-radius:4px}
+.opt[aria-pressed=true] .box{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
+.note{display:inline-block;margin:10px 0 0;font-size:14px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--pinksoft);color:var(--ink)}
+.note.one{background:light-dark(#eaf6fa,#123b4b)}
+.blk{margin-top:28px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.blk h2{font-size:24px}.blk span{color:var(--muted);font-size:15px}
+.sum{margin-top:16px;border-radius:14px;padding:16px 20px;background:var(--ink);color:var(--bg);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.sum b{font:600 30px/1 "Space Grotesk",sans-serif}
+.sum p{margin:0;flex:1 1 260px}
+.sum small{display:block;opacity:.8;font-size:14px;margin-top:2px}
+.opt.right,.opt.right[aria-pressed=true]{background:var(--oksoft);border-color:var(--ok);box-shadow:none}
+.opt.wrong,.opt.wrong[aria-pressed=true]{background:var(--pinksoft);border-color:var(--pink);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text]{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:light-dark(#f7fcfd,#08293a);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:44px}
+.empty{color:var(--muted);margin-top:20px}
+footer{color:var(--muted);font-size:14px;padding:0 0 40px}
+@media(max-width:600px){.score{grid-template-columns:1fr}.card h3{font-size:18px}pre.code{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Repetisjon: objektorientert programmering</h1>
+  <p class="lead">Øving til terminprøven i IT2, del 1. På prøven har du bare ark og blyant – prøv derfor å svare selv før du ser løsningsforslaget. Svarene dine lagres i denne nettleseren.</p>
+  <div class="score">
+    <div class="tile"><b id="mcScore">0 / 30</b><span id="mcSub">riktige i flervalg</span><div class="bar"><i id="mcBar"></i></div></div>
+    <div class="tile"><b id="tScore">0 / 0</b><span>oppgaver du har fått til</span><div class="bar"><i id="tBar"></i></div></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Deler">
+  <div class="wrap" role="tablist">
+    <button class="tab" role="tab" id="tab-flervalg" data-v="flervalg">Del A: Flervalg (1–30)</button>
+    <button class="tab" role="tab" id="tab-oppgaver" data-v="oppgaver">Del B: Oppgaver (31–56)</button>
+    <button class="tab" role="tab" id="tab-lever" data-v="lever">Lever resultat</button>
+    <span class="spacer"></span>
+    <button class="btn reset" id="reset">Start på nytt</button>
+  </div>
+</nav>
+<main class="wrap">
+  <section id="v-flervalg" aria-labelledby="tab-flervalg">
+    <p class="hint">Velg svar og trykk «Sjekk svaret». Noen spørsmål har flere riktige svar – da står det over alternativene. Er svaret feil, kan du prøve på nytt eller se fasit.</p>
+    <div id="mcList"></div>
+  </section>
+  <section id="v-oppgaver" aria-labelledby="tab-oppgaver" hidden>
+    <div class="filters" id="filters"></div>
+    <p class="hint">Skriv svaret ditt i feltet, akkurat som du ville gjort på arket. Åpne løsningsforslaget etterpå og kryss av hvis du fikk det til.</p>
+    <div id="tList"></div>
+  </section>
+  <section id="v-lever" aria-labelledby="tab-lever" hidden>
+    <div class="card">
+      <h3>Lever resultatet ditt</h3>
+      <p class="q">Skriv navnet ditt og trykk «Kopier resultatet mitt». Lim deretter teksten inn i innleveringen læreren har laget (for eksempel i Teams eller itslearning).</p>
+      <label class="lbl" for="navn">Navn</label>
+      <input id="navn" type="text" autocomplete="name" placeholder="Fornavn Etternavn">
+      <label class="done" style="margin-top:8px"><input type="checkbox" id="medSvar" checked> Ta med svarene jeg har skrevet i del B</label>
+      <div class="row"><button class="btn main" id="kopier">Kopier resultatet mitt</button><span id="kopiert" class="hint" aria-live="polite"></span></div>
+      <label class="lbl" for="resultat">Dette blir levert</label>
+      <textarea id="resultat" readonly style="min-height:320px"></textarea>
+      <p class="hint">Virker ikke knappen? Merk all teksten i feltet over og kopier den selv (Ctrl+C eller Cmd+C).</p>
+    </div>
+  </section>
+</main>
+<footer class="wrap">Koden i oppgavene er Python. Alle utskrifter i løsningsforslagene er laget ved å kjøre koden.</footer>
+<div id="confirm" hidden></div>
+<script>
+{
+const DATA = {"MC": [{"q": "Hva er en klasse i Python?", "o": ["Et objekt som allerede har verdier", "En mal (oppskrift) som beskriver hvilke attributter og metoder objektene skal ha", "En funksjon som alltid returnerer en verdi", "En liste med objekter"], "a": [1], "f": "Klassen er malen. Objektene lages fra klassen og får hver sine verdier."}, {"q": "Vi skriver <code>k = BankKonto(kari)<\/code>. Hva er <code>k<\/code>?", "o": ["En klasse", "En metode", "Et objekt (en instans) av klassen BankKonto", "En klassevariabel"], "a": [2], "f": "Når vi kaller klassen som en funksjon, lages et nytt objekt. <code>k<\/code> peker på dette objektet."}, {"q": "Hva gjør metoden <code>__init__<\/code>?", "o": ["Den sletter objektet", "Den kjøres automatisk når et nytt objekt lages, og gir objektet startverdier", "Den må kalles manuelt etter at objektet er laget", "Den skriver ut objektet"], "a": [1], "f": "<code>__init__<\/code> er konstruktøren. Den kjøres automatisk når objektet opprettes."}, {"q": "Hvilke påstander om <code>self<\/code> er riktige?", "o": ["<code>self<\/code> er det objektet metoden blir kalt på", "<code>self<\/code> skal være første parameter i en metode", "Vi må skrive <code>self<\/code> som argument når vi kaller metoden: <code>k.sett_inn(self, 100)<\/code>", "<code>self<\/code> er et reservert nøkkelord som ikke kan byttes ut"], "a": [0, 1], "f": "Python sender objektet med automatisk som første argument, så vi skriver bare <code>k.sett_inn(100)<\/code>. Navnet <code>self<\/code> er en sterk konvensjon, ikke et reservert ord."}, {"q": "Hvilke av disse er instansvariabler?", "code": "class Hund:\n    antall_hunder = 0\n\n    def __init__(self, navn, alder):\n        self.navn = navn\n        self.alder = alder\n        Hund.antall_hunder += 1", "o": ["antall_hunder", "self.navn", "self.alder", "__init__"], "a": [1, 2], "f": "<code>self.navn<\/code> og <code>self.alder<\/code> hører til hvert enkelt objekt. <code>antall_hunder<\/code> er en klassevariabel som deles av alle hunder, og <code>__init__<\/code> er en metode."}, {"q": "Hva skrives ut?", "code": "class Teller:\n    antall = 0\n\n    def __init__(self):\n        self.antall += 1\n\nTeller()\nTeller()\nprint(Teller.antall)", "o": ["0", "1", "2", "Feilmelding"], "a": [0], "f": "<code>self.antall += 1<\/code> lager en ny <em>instansvariabel<\/em> i hvert objekt. Klassevariabelen <code>Teller.antall<\/code> blir aldri endret. Riktig er <code>Teller.antall += 1<\/code>."}, {"q": "Hvilke av disse er eksempler på innkapsling?", "o": ["Saldo lagres som <code>_saldo<\/code>, og andre deler av programmet leser den med <code>hent_saldo()<\/code>", "Saldo kan bare endres gjennom <code>sett_inn<\/code> og <code>ta_ut<\/code>, som kontrollerer beløpet", "<code>SpareKonto<\/code> arver fra <code>BankKonto<\/code>", "Alle attributter er offentlige, slik at det er lett å endre dem"], "a": [0, 1], "f": "Innkapsling betyr å skjule data i objektet og bare la dem endres gjennom kontrollerte metoder. Arv er et annet prinsipp."}, {"q": "Hva betyr én understrek foran et attributt, f.eks. <code>self._saldo<\/code>?", "o": ["Attributtet kan ikke leses av noen", "Python gir feilmelding hvis det brukes utenfor klassen", "Det er en avtale om at attributtet er beskyttet (protected): det bør bare brukes i klassen og subklassene", "Det gjør attributtet til en klassevariabel"], "a": [2], "f": "Én understrek er en konvensjon. Python stopper ikke bruken, men andre programmerere vet at de ikke skal bruke det utenfra."}, {"q": "Hva skjer når denne koden kjøres?", "code": "class Konto:\n    def __init__(self):\n        self.__saldo = 100\n\nk = Konto()\nprint(k.__saldo)", "o": ["100 skrives ut", "0 skrives ut", "AttributeError", "None skrives ut"], "a": [2], "f": "To understreker gir <em>name mangling<\/em>: attributtet heter egentlig <code>_Konto__saldo<\/code>. Derfor finnes ikke <code>k.__saldo<\/code> utenfor klassen."}, {"q": "Hvordan skriver vi at <code>SpareKonto<\/code> arver fra <code>BankKonto<\/code>?", "o": ["class SpareKonto[BankKonto]:", "class SpareKonto(BankKonto):", "class SpareKonto extends BankKonto:", "class SpareKonto: BankKonto"], "a": [1], "f": "Superklassen står i parentes etter navnet på subklassen."}, {"q": "Hvilke påstander om <code>super()<\/code> er riktige?", "o": ["<code>super()<\/code> gir tilgang til metodene i superklassen", "<code>super().__init__(eier)<\/code> kjører konstruktøren i superklassen, slik at de arvede attributtene blir satt", "<code>super()<\/code> lager en kopi av superklassen", "Vi må sende med <code>self<\/code>: <code>super().__init__(self, eier)<\/code>"], "a": [0, 1], "f": "<code>super()<\/code> gir tilgang til superklassens versjon av metodene for <em>samme<\/em> objekt. <code>self<\/code> sendes automatisk – sender vi den med i tillegg, får vi <code>TypeError<\/code>."}, {"q": "Hva betyr det å <em>overstyre<\/em> (override) en metode?", "o": ["Å slette metoden i superklassen", "Å lage en metode med samme navn i subklassen, slik at subklassen får sin egen versjon", "Å kalle metoden to ganger", "Å gjøre metoden privat"], "a": [1], "f": "Subklassen definerer en metode med samme navn. Den kan fortsatt bruke superklassens versjon med <code>super()<\/code>."}, {"q": "Hva er polymorfisme?", "o": ["At en klasse har mange attributter", "At samme metodekall kan gi ulik oppførsel avhengig av hvilken klasse objektet tilhører", "At en klasse arver fra flere klasser", "At variabler kan endre type"], "a": [1], "f": "Eksempel: <code>for konto in kontoer: konto.ta_ut(600)<\/code> gir ulikt resultat for ulike kontotyper."}, {"q": "<code>SpareKonto<\/code> arver fra <code>BankKonto<\/code>, og <code>s = SpareKonto(kari)<\/code>. Hva gir <code>isinstance(s, BankKonto)<\/code>?", "o": ["True", "False", "Feilmelding", "None"], "a": [0], "f": "En sparekonto <em>er en<\/em> bankkonto. Derfor kan den ligge i samme liste og brukes overalt der en bankkonto forventes."}, {"q": "En subklasse har ingen <code>__init__<\/code>. Hva skjer når vi lager et objekt av subklassen?", "o": ["Det gir feilmelding", "Objektet får ingen attributter", "Superklassens <code>__init__<\/code> brukes", "Python lager en tom konstruktør som ikke gjør noe"], "a": [2], "f": "Konstruktøren arves som alle andre metoder."}, {"q": "Hvilke forhold bør modelleres med arv?", "o": ["Sparekonto og bankkonto", "Lærer og person", "Bil og motor", "Bibliotek og bok"], "a": [0, 1], "f": "Arv passer for «er en»: en sparekonto <em>er en<\/em> bankkonto, en lærer <em>er en<\/em> person. En bil <em>har en<\/em> motor og et bibliotek <em>har<\/em> bøker – det løses med attributter."}, {"q": "Hva betyr symbolene <code>−<\/code>, <code>#<\/code> og <code>+<\/code> foran attributter i et UML-klassediagram?", "o": ["Privat, beskyttet (protected), offentlig", "Offentlig, privat, beskyttet", "Klassevariabel, instansvariabel, metode", "Minus, nummer, pluss"], "a": [0], "f": "I Python tilsvarer det <code>__navn<\/code>, <code>_navn<\/code> og <code>navn<\/code>."}, {"q": "Hva betyr det at et attributt er <u>understreket<\/u> i et UML-klassediagram?", "o": ["At det er privat", "At det er en klassevariabel (statisk), felles for alle objekter", "At det er valgfritt", "At det er en metode"], "a": [1], "f": "Understreking betyr statisk, altså klassevariabel, f.eks. <code>neste_kontonr<\/code>."}, {"q": "Hva skjer når denne linja kjøres og <code>saldo<\/code> er 400?", "code": "assert saldo == 500, \"Feil saldo\"", "o": ["Ingenting", "Programmet stopper med AssertionError: Feil saldo", "saldo blir satt til 500", "Det skrives ut False"], "a": [1], "f": "<code>assert<\/code> stopper programmet hvis betingelsen er usann. Teksten etter kommaet blir feilmeldingen."}, {"q": "Hva er hensikten med <code>if __name__ == \"__main__\":<\/code>?", "o": ["Den gjør at koden kjører raskere", "Koden under kjøres bare når fila startes direkte, ikke når den importeres i en annen fil", "Den lager hovedklassen", "Den er nødvendig for at klasser skal virke"], "a": [1], "f": "Typisk legger vi tester eller eksempelkode der, slik at de ikke kjøres når terminalappen importerer klassene."}, {"q": "Hvilken multiplisitet passer i et UML-diagram for koden?", "code": "class Kunde:\n    def __init__(self, navn):\n        self.navn = navn\n        self.kontoer = []\n\n\nclass Konto:\n    def __init__(self, eier):\n        self.eier = eier\n        eier.kontoer.append(self)", "o": ["Kunde <b>1<\/b> ——— <b>0..*<\/b> Konto", "Kunde <b>1<\/b> ——— <b>1<\/b> Konto", "Kunde <b>0..*<\/b> ——— <b>1<\/b> Konto", "Kunde <b>1..*<\/b> ——— <b>0..*<\/b> Konto"], "a": [0], "f": "Hver konto har nøyaktig én eier (1 ved Kunde), og en kunde kan ha ingen eller mange kontoer (0..* ved Konto). Alternativ C har tallene på feil side."}, {"q": "Et <code>Hus<\/code> består av <code>Rom<\/code>. Rommene lages inne i huset og finnes ikke lenger hvis huset rives. Hvilken relasjon er dette, og hvordan tegnes den i UML?", "o": ["Komposisjon – fylt diamant ved Hus", "Komposisjon – fylt diamant ved Rom", "Aggregering – hul diamant ved Hus", "Arv – trekant ved Hus"], "a": [0], "f": "Når delene ikke kan finnes uten helheten, er det komposisjon. Diamanten tegnes ved helheten (Hus). Aggregering (hul diamant) brukes når delene kan finnes på egen hånd."}, {"q": "Hvilke påstander om koden er riktige?", "code": "class Bok:\n    def __init__(self, tittel):\n        self.tittel = tittel\n\n\nclass Bibliotek:\n    def __init__(self):\n        self.boker = []\n\n    def legg_til(self, bok):\n        self.boker.append(bok)\n\n\nb = Bok(\"Sofies verden\")\ndeich = Bibliotek()\ndeich.legg_til(b)", "o": ["Bibliotek har en relasjon til Bok («har»), ikke arv", "Bok arver fra Bibliotek fordi boka ligger i biblioteket", "Boka finnes også uten biblioteket, siden den lages utenfor og sendes inn (aggregering)", "<code>boker<\/code> er en klassevariabel som deles av alle bibliotek"], "a": [0, 2], "f": "Biblioteket <em>har<\/em> bøker – det er en assosiasjon (aggregering), ikke arv. <code>self.boker<\/code> er en instansvariabel: hvert bibliotek får sin egen liste."}, {"q": "Hva skrives ut?", "code": "class Kunde:\n    def __init__(self, navn):\n        self.navn = navn\n        self.kontoer = []\n\n\nclass Konto:\n    def __init__(self, eier):\n        self.eier = eier\n        eier.kontoer.append(self)\n\n\nkari = Kunde(\"Kari\")\nola = Kunde(\"Ola\")\nk1 = Konto(kari)\nk2 = Konto(kari)\nk3 = Konto(ola)\nprint(len(kari.kontoer), k3.eier.navn)", "o": ["2 Ola", "3 Ola", "2 Kari", "1 Ola"], "a": [0], "f": "Relasjonen går begge veier: hver konto vet hvem som eier den (<code>eier<\/code>), og hver kunde har en liste med sine kontoer. Kari har to kontoer; <code>k3<\/code> eies av Ola."}, {"q": "Hva er det beste forbedringsforslaget til denne koden?", "code": "class Motor:\n    def __init__(self, hk):\n        self.hk = hk\n\n\nclass Bil(Motor):\n    def __init__(self, merke, hk):\n        super().__init__(hk)\n        self.merke = merke", "o": ["Ingen endring – en bil er en motor, så arv passer", "La <code>Bil<\/code> få et <code>Motor<\/code>-objekt som attributt, f.eks. <code>self.motor = Motor(hk)<\/code>", "La <code>Motor<\/code> arve fra <code>Bil<\/code> i stedet", "Gi <code>Bil<\/code> en klassevariabel <code>motor = Motor(150)<\/code>"], "a": [1], "f": "En bil <em>har en<\/em> motor, så det skal være et attributt, ikke arv. Alternativ D er nesten riktig, men en klassevariabel ville gitt alle biler én og samme motor."}, {"q": "Hva skrives ut på den <em>siste<\/em> linja?", "code": "class Konto:\n    def __init__(self, nr):\n        self.nr = nr\n\n    def __str__(self):\n        return f\"Konto {self.nr}\"\n\n\nk = Konto(1000)\nprint(k)\nprint([k])", "o": ["[Konto 1000]", "[&lt;__main__.Konto object at 0x…&gt;]", "Konto 1000", "TypeError"], "a": [1], "f": "<code>print(k)<\/code> bruker <code>__str__<\/code>. Men når objektet ligger i en liste, bruker Python <code>__repr__<\/code> for elementene. Den er ikke definert, så standardvisningen med minneadresse brukes."}, {"q": "Klassen har <em>ingen<\/em> <code>__eq__<\/code>. Hva skrives ut?", "code": "class Konto:\n    def __init__(self, nr):\n        self.nr = nr\n\n\na = Konto(1000)\nb = Konto(1000)\nprint(a == b, a == a)", "o": ["False True", "True True", "False False", "TypeError"], "a": [0], "f": "Uten <code>__eq__<\/code> sammenligner <code>==<\/code> om det er <em>samme objekt<\/em>, ikke om verdiene er like. <code>a<\/code> og <code>b<\/code> er to ulike objekter, selv om de har samme nummer."}, {"q": "Klassen <code>KontoEier<\/code> har metoden <code>def __len__(self): return len(self.kontoer)<\/code>. Hvilke påstander er riktige?", "o": ["<code>len(kari)<\/code> kaller <code>kari.__len__()<\/code> automatisk", "<code>__len__<\/code> må returnere et heltall", "<code>len(kari)<\/code> virker ikke – vi må skrive <code>kari.__len__()<\/code>", "<code>__len__<\/code> kjøres automatisk når objektet opprettes"], "a": [0, 1], "f": "Dunder-metoder kalles av Python når vi bruker innebygde funksjoner og operatorer: <code>len(x)<\/code> → <code>x.__len__()<\/code>. Returneres noe annet enn et heltall, får vi <code>TypeError<\/code>."}, {"q": "Hva skjer når koden kjøres?", "code": "class Konto:\n    def __init__(self, nr):\n        self.nr = nr\n\n    def __str__(self):\n        print(f\"Konto {self.nr}\")\n\n\nk = Konto(1000)\nprint(k)", "o": ["Konto 1000 skrives ut", "Konto 1000 skrives ut, og deretter kommer TypeError", "None skrives ut", "TypeError, uten at noe skrives ut først"], "a": [1], "f": "<code>print(k)<\/code> kaller <code>__str__<\/code>, som selv skriver ut teksten. Men <code>__str__<\/code> returnerer <code>None<\/code> i stedet for en tekst, og da gir Python <code>TypeError: __str__ returned non-string<\/code>."}, {"q": "Hva skrives ut?", "code": "class Konto:\n    def __init__(self, eier, saldo):\n        self.eier = eier\n        self.saldo = saldo\n\n    def __lt__(self, annen):\n        return self.saldo < annen.saldo\n\n\nkontoer = [Konto(\"Ali\", 300), Konto(\"Bea\", 100), Konto(\"Cem\", 200)]\nfor k in sorted(kontoer):\n    print(k.eier, end=\" \")", "o": ["Ali Bea Cem", "Bea Cem Ali", "Ali Cem Bea", "TypeError fordi objekter ikke kan sorteres"], "a": [1], "f": "<code>sorted<\/code> bruker <code>&lt;<\/code>, som kaller <code>__lt__<\/code>. Kontoene sorteres derfor etter saldo, fra lavest til høyest: 100, 200, 300. Uten <code>__lt__<\/code> ville vi fått <code>TypeError<\/code>."}], "T": [{"type": "Kort svar", "title": "Klasse og objekt", "prompt": "Forklar forskjellen på en klasse og et objekt. Bruk et eksempel som <em>ikke<\/em> handler om bank.", "answer": "<p>En <b>klasse<\/b> er en mal som beskriver hvilke attributter og metoder objektene skal ha. Et <b>objekt<\/b> (instans) er en konkret «ting» laget fra klassen, med egne verdier.<\/p><p>Eksempel: Klassen <code>Elev<\/code> har attributtene <code>navn<\/code> og <code>klasse<\/code> og metoden <code>vis_info()<\/code>. <code>ola = Elev(\"Ola\", \"2STB\")<\/code> og <code>kari = Elev(\"Kari\", \"2STA\")<\/code> er to objekter av samme klasse med ulike verdier.<\/p>"}, {"type": "Hva skrives ut", "title": "Opprette en subklasse", "prompt": "Koden nedenfor er gitt. Beskriv steg for steg hva som skjer når den siste linja kjøres, og skriv nøyaktig hva som skrives ut.", "code": "class BankKonto:\n    neste_kontonr = 1000\n\n    def __init__(self, eier):\n        self.eier = eier\n        self.kontonummer = BankKonto.neste_kontonr\n        BankKonto.neste_kontonr += 1\n        self._saldo = 0\n        print(f\"BankKonto {self.kontonummer} opprettet for {eier}\")\n\n    def sett_inn(self, belop):\n        if belop <= 0:\n            print(\"Ugyldig beløp\")\n        else:\n            self._saldo += belop\n            print(f\"Satt inn {belop} kr. Saldo: {self._saldo} kr\")\n\n    def ta_ut(self, belop):\n        if belop > self._saldo:\n            print(\"Ikke nok penger\")\n            return False\n        self._saldo -= belop\n        print(f\"Tatt ut {belop} kr. Saldo: {self._saldo} kr\")\n        return True\n\nclass SpareKonto(BankKonto):\n    maks_uttak = 3\n\n    def __init__(self, eier):\n        super().__init__(eier)\n        self._antall_uttak = 0\n        print(\"Sparekonto klar\")\n\n\ns = SpareKonto(\"Kari\")", "run": true, "answer": "<ol><li><code>SpareKonto(\"Kari\")<\/code> lager et nytt objekt og kaller <code>SpareKonto.__init__<\/code> med <code>self<\/code> = det nye objektet og <code>eier<\/code> = \"Kari\".<\/li><li><code>super().__init__(eier)<\/code> kjører konstruktøren i <code>BankKonto<\/code>: eier settes, objektet får kontonummer 1000 fra klassevariabelen, klassevariabelen økes til 1001, saldo settes til 0, og første linje skrives ut.<\/li><li>Tilbake i <code>SpareKonto.__init__<\/code>: <code>_antall_uttak<\/code> settes til 0, og «Sparekonto klar» skrives ut.<\/li><li>Objektet lagres i variabelen <code>s<\/code>.<\/li><\/ol>", "output": "BankKonto 1000 opprettet for Kari\nSparekonto klar"}, {"type": "Fyll inn", "title": "Konstruktør i subklasse", "prompt": "Klassen <code>Elbil<\/code> skal arve fra <code>Bil<\/code> og i tillegg ha attributtet <code>batteri_kwh<\/code>. Fyll inn det som mangler på linjene med <code>____<\/code>.", "code": "class Bil:\n    def __init__(self, merke, regnr):\n        self.merke = merke\n        self.regnr = regnr\n\n\nclass Elbil(____):\n    def __init__(self, merke, regnr, batteri_kwh):\n        ____\n        ____\n\n\ntesla = Elbil(\"Tesla\", \"EL12345\", 75)\nprint(tesla.merke, tesla.batteri_kwh)", "solution": "class Elbil(Bil):\n    def __init__(self, merke, regnr, batteri_kwh):\n        super().__init__(merke, regnr)\n        self.batteri_kwh = batteri_kwh", "answer": "<p>Utskrift: <code>Tesla 75<\/code>. Merk at <code>self<\/code> ikke sendes med til <code>super().__init__<\/code>.<\/p>"}, {"type": "Kort svar", "title": "Klassevariabel og instansvariabel", "prompt": "Forklar forskjellen på en klassevariabel og en instansvariabel. Gi ett eksempel på hver fra banksystemet, og forklar hvorfor du valgte slik.", "answer": "<p>En <b>klassevariabel<\/b> hører til klassen og deles av alle objekter. En <b>instansvariabel<\/b> hører til ett objekt (<code>self.…<\/code>), og hvert objekt har sin egen verdi.<\/p><ul><li>Klassevariabel: <code>neste_kontonr<\/code> – alle kontoer må dele samme teller for at numrene skal bli unike. Også <code>maks_uttak<\/code> på sparekonto, fordi grensen er lik for alle sparekontoer.<\/li><li>Instansvariabel: <code>_saldo<\/code> – hver konto har sin egen saldo.<\/li><\/ul>"}, {"type": "Hva skrives ut", "title": "Metode i subklasse som kaller super()", "prompt": "Bruk klassene <code>BankKonto<\/code> og <code>SpareKonto<\/code>. Hva skrives ut når koden kjøres? Forklar hvorfor det tredje og fjerde uttaket gir ulik melding.", "code": "class BankKonto:\n    neste_kontonr = 1000\n\n    def __init__(self, eier):\n        self.eier = eier\n        self.kontonummer = BankKonto.neste_kontonr\n        BankKonto.neste_kontonr += 1\n        self._saldo = 0\n        print(f\"BankKonto {self.kontonummer} opprettet for {eier}\")\n\n    def sett_inn(self, belop):\n        if belop <= 0:\n            print(\"Ugyldig beløp\")\n        else:\n            self._saldo += belop\n            print(f\"Satt inn {belop} kr. Saldo: {self._saldo} kr\")\n\n    def ta_ut(self, belop):\n        if belop > self._saldo:\n            print(\"Ikke nok penger\")\n            return False\n        self._saldo -= belop\n        print(f\"Tatt ut {belop} kr. Saldo: {self._saldo} kr\")\n        return True\n\nclass SpareKonto(BankKonto):\n    maks_uttak = 2\n\n    def __init__(self, eier):\n        super().__init__(eier)\n        self._antall_uttak = 0\n\n    def ta_ut(self, belop):\n        if self._antall_uttak >= SpareKonto.maks_uttak:\n            print(\"Maks antall uttak nådd\")\n            return False\n        if super().ta_ut(belop):\n            self._antall_uttak += 1\n            return True\n        return False\n\n\ns = SpareKonto(\"Ola\")\ns.sett_inn(500)\ns.ta_ut(100)\ns.ta_ut(1000)\ns.ta_ut(100)\ns.ta_ut(50)", "run": true, "answer": "<p><code>s.ta_ut(1000)<\/code> går videre til <code>super().ta_ut<\/code>, som avviser uttaket og returnerer <code>False<\/code>, så telleren økes ikke. Derfor er det tredje kallet (100 kr) godkjent og blir uttak nummer 2. Ved det fjerde kallet er telleren 2, og <code>SpareKonto<\/code> stopper uttaket selv uten å kalle <code>super()<\/code>.<\/p>", "output": "BankKonto 1000 opprettet for Ola\nSatt inn 500 kr. Saldo: 500 kr\nTatt ut 100 kr. Saldo: 400 kr\nIkke nok penger\nTatt ut 100 kr. Saldo: 300 kr\nMaks antall uttak nådd"}, {"type": "Forklar koden", "title": "Finn begrepene i koden", "prompt": "Se på koden. Pek ut (skriv linjenummer): a) en klassevariabel, b) to instansvariabler, c) konstruktøren, d) en metode som overstyres, e) et kall til superklassen. Forklar kort hva hver av dem gjør.", "code": "class Dyr:\n    antall_dyr = 0\n\n    def __init__(self, navn):\n        self.navn = navn\n        Dyr.antall_dyr += 1\n\n    def lag_lyd(self):\n        return \"...\"\n\n\nclass Katt(Dyr):\n    def __init__(self, navn, innekatt):\n        super().__init__(navn)\n        self.innekatt = innekatt\n\n    def lag_lyd(self):\n        return \"Mjau\"", "answer": "<ul><li>a) Linje 2: <code>antall_dyr<\/code> er klassevariabel – teller alle dyr.<\/li><li>b) Linje 5 og 15: <code>self.navn<\/code> og <code>self.innekatt<\/code> – egne verdier for hvert objekt.<\/li><li>c) Linje 4 (<code>Dyr.__init__<\/code>) og linje 13 (<code>Katt.__init__<\/code>) – kjøres når objektet lages.<\/li><li>d) Linje 17: <code>lag_lyd<\/code> i <code>Katt<\/code> overstyrer <code>lag_lyd<\/code> i <code>Dyr<\/code>.<\/li><li>e) Linje 14: <code>super().__init__(navn)<\/code> kjører konstruktøren i <code>Dyr<\/code>, slik at navn settes og telleren økes.<\/li><\/ul>"}, {"type": "Finn feilen", "title": "Glemt super().__init__", "prompt": "Programmet krasjer på siste linje. Hvilken feilmelding får vi, hvorfor, og hvordan retter du feilen?", "code": "class BankKonto:\n    neste_kontonr = 1000\n\n    def __init__(self, eier):\n        self.eier = eier\n        self.kontonummer = BankKonto.neste_kontonr\n        BankKonto.neste_kontonr += 1\n        self._saldo = 0\n        print(f\"BankKonto {self.kontonummer} opprettet for {eier}\")\n\n    def sett_inn(self, belop):\n        if belop <= 0:\n            print(\"Ugyldig beløp\")\n        else:\n            self._saldo += belop\n            print(f\"Satt inn {belop} kr. Saldo: {self._saldo} kr\")\n\n    def ta_ut(self, belop):\n        if belop > self._saldo:\n            print(\"Ikke nok penger\")\n            return False\n        self._saldo -= belop\n        print(f\"Tatt ut {belop} kr. Saldo: {self._saldo} kr\")\n        return True\n\nclass BSUKonto(BankKonto):\n    def __init__(self, eier):\n        self.innskudd_i_aar = 0\n\n\nb = BSUKonto(\"Per\")\nb.sett_inn(1000)", "run": true, "solution": "class BSUKonto(BankKonto):\n    def __init__(self, eier):\n        super().__init__(eier)\n        self.innskudd_i_aar = 0", "answer": "<p>Feilen er <code>AttributeError<\/code> fordi <code>_saldo<\/code> aldri blir satt: konstruktøren i <code>BankKonto<\/code> kjøres ikke når subklassen har sin egen <code>__init__<\/code> uten <code>super()<\/code>-kall. Kontoen får heller ikke kontonummer.<\/p>", "output": "AttributeError: 'BSUKonto' object has no attribute '_saldo'"}, {"type": "Kort svar", "title": "Innkapsling i banksystemet", "prompt": "Hva er innkapsling? Forklar hvorfor det er viktig i et banksystem, og nevn to måter Python støtter innkapsling på.", "answer": "<p>Innkapsling betyr å skjule dataene i objektet og bare la dem endres gjennom metoder som kontrollerer endringene. I et banksystem skal ingen kunne skrive <code>konto.saldo = 1000000<\/code>; saldo skal bare endres via <code>sett_inn<\/code> og <code>ta_ut<\/code>, der beløp og dekning sjekkes.<\/p><ul><li>Én understrek (<code>_saldo<\/code>): avtale om at attributtet er beskyttet.<\/li><li>To understreker (<code>__saldo<\/code>): name mangling gjør det vanskelig å bruke attributtet utenfor klassen.<\/li><li>Metoder som <code>hent_saldo()<\/code> gir lesetilgang uten mulighet til å endre direkte.<\/li><\/ul>"}, {"type": "Hva skrives ut", "title": "Polymorfisme i en løkke", "prompt": "Hva skrives ut? Forklar hvordan Python vet hvilken <code>lag_lyd<\/code> som skal brukes.", "code": "class Dyr:\n    def __init__(self, navn):\n        self.navn = navn\n\n    def lag_lyd(self):\n        return \"...\"\n\n    def presenter(self):\n        print(f\"{self.navn} sier {self.lag_lyd()}\")\n\n\nclass Hund(Dyr):\n    def lag_lyd(self):\n        return \"Voff\"\n\n\nclass Katt(Dyr):\n    def lag_lyd(self):\n        return \"Mjau\"\n\n\ndyr = [Hund(\"Fido\"), Katt(\"Pus\"), Dyr(\"Fisken\")]\nfor d in dyr:\n    d.presenter()", "run": true, "answer": "<p><code>presenter<\/code> er bare skrevet i <code>Dyr<\/code>, men <code>self.lag_lyd()<\/code> slår opp metoden i klassen til det faktiske objektet. For en hund brukes <code>Hund.lag_lyd<\/code>, for en katt <code>Katt.lag_lyd<\/code>, og <code>Dyr<\/code> bruker sin egen. Dette er polymorfisme.<\/p>", "output": "Fido sier Voff\nPus sier Mjau\nFisken sier ..."}, {"type": "Skriv kode", "title": "Klassen Bok", "prompt": "Skriv klassen <code>Bok<\/code> med attributtene <code>tittel<\/code>, <code>forfatter<\/code> og <code>utlant<\/code> (starter som <code>False<\/code>). Klassen skal ha metodene <code>lan_ut()<\/code> og <code>lever()<\/code>. Man skal ikke kunne låne ut en bok som allerede er utlånt – skriv da en feilmelding.", "solution": "class Bok:\n    def __init__(self, tittel, forfatter):\n        self.tittel = tittel\n        self.forfatter = forfatter\n        self.utlant = False\n\n    def lan_ut(self):\n        if self.utlant:\n            print(f\"{self.tittel} er allerede utlånt\")\n        else:\n            self.utlant = True\n            print(f\"{self.tittel} er lånt ut\")\n\n    def lever(self):\n        self.utlant = False\n        print(f\"{self.tittel} er levert\")", "answer": "<p>Se etter: <code>utlant<\/code> settes i konstruktøren og ikke som parameter, metodene har <code>self<\/code>, og <code>lan_ut<\/code> sjekker tilstanden før den endres.<\/p>"}, {"type": "Hva skrives ut", "title": "To variabler – ett objekt", "prompt": "Hva skrives ut? Forklar hvorfor.", "code": "class Konto:\n    def __init__(self):\n        self.saldo = 0\n\n    def sett_inn(self, belop):\n        self.saldo += belop\n\n\na = Konto()\nb = a\nc = Konto()\nb.sett_inn(100)\nc.sett_inn(50)\nprint(a.saldo, b.saldo, c.saldo)", "run": true, "answer": "<p><code>b = a<\/code> lager ikke et nytt objekt; <code>a<\/code> og <code>b<\/code> peker på samme objekt. Innskuddet via <code>b<\/code> synes derfor også via <code>a<\/code>. <code>c<\/code> er et eget objekt.<\/p>", "output": "100 100 50"}, {"type": "Fyll inn", "title": "Unike nummer med klassevariabel", "prompt": "Hver elev skal automatisk få et unikt elevnummer som starter på 1. Fyll inn linjene med <code>____<\/code>.", "code": "class Elev:\n    ____\n\n    def __init__(self, navn):\n        self.navn = navn\n        self.elevnr = ____\n        ____\n\n\na = Elev(\"Ali\")\nb = Elev(\"Bea\")\nprint(a.elevnr, b.elevnr)", "solution": "class Elev:\n    neste_nr = 1\n\n    def __init__(self, navn):\n        self.navn = navn\n        self.elevnr = Elev.neste_nr\n        Elev.neste_nr += 1", "answer": "<p>Utskrift: <code>1 2<\/code>. Det må stå <code>Elev.neste_nr += 1<\/code> og ikke <code>self.neste_nr += 1<\/code>; ellers lages en instansvariabel og alle får nummer 1.<\/p>"}, {"type": "Kort svar", "title": "Polymorfisme", "prompt": "Forklar hva polymorfisme er, og gi et eksempel fra banksystemet der det er nyttig i terminalappen.", "answer": "<p>Polymorfisme betyr at samme metodekall gir ulik oppførsel avhengig av hvilken klasse objektet tilhører. I terminalappen kan menyvalget «ta ut» bare skrive <code>konto.ta_ut(belop)<\/code>. Er kontoen en <code>SpareKonto<\/code>, sjekkes antall uttak; er den en vanlig <code>BankKonto<\/code>, sjekkes bare saldo. Appen trenger ingen <code>if<\/code> på kontotype, og nye kontotyper kan legges til uten å endre appen.<\/p>"}, {"type": "Finn feilen", "title": "Teller som øker for tidlig", "prompt": "Kunden har 0 kr og prøver å ta ut 100 kr to ganger, og setter så inn 500 kr og prøver å ta ut 100 kr. Hva skrives ut? Hva er feilen, og hvordan retter du den?", "code": "class BankKonto:\n    neste_kontonr = 1000\n\n    def __init__(self, eier):\n        self.eier = eier\n        self.kontonummer = BankKonto.neste_kontonr\n        BankKonto.neste_kontonr += 1\n        self._saldo = 0\n        print(f\"BankKonto {self.kontonummer} opprettet for {eier}\")\n\n    def sett_inn(self, belop):\n        if belop <= 0:\n            print(\"Ugyldig beløp\")\n        else:\n            self._saldo += belop\n            print(f\"Satt inn {belop} kr. Saldo: {self._saldo} kr\")\n\n    def ta_ut(self, belop):\n        if belop > self._saldo:\n            print(\"Ikke nok penger\")\n            return False\n        self._saldo -= belop\n        print(f\"Tatt ut {belop} kr. Saldo: {self._saldo} kr\")\n        return True\n\nclass SpareKonto(BankKonto):\n    maks_uttak = 2\n\n    def __init__(self, eier):\n        super().__init__(eier)\n        self.antall_uttak = 0\n\n    def ta_ut(self, belop):\n        self.antall_uttak += 1\n        if self.antall_uttak > SpareKonto.maks_uttak:\n            print(\"Maks antall uttak nådd\")\n        else:\n            super().ta_ut(belop)\n\n\ns = SpareKonto(\"Kari\")\ns.ta_ut(100)\ns.ta_ut(100)\ns.sett_inn(500)\ns.ta_ut(100)", "run": true, "solution": "    def ta_ut(self, belop):\n        if self.antall_uttak >= SpareKonto.maks_uttak:\n            print(\"Maks antall uttak nådd\")\n            return False\n        if super().ta_ut(belop):\n            self.antall_uttak += 1\n            return True\n        return False", "answer": "<p>Telleren økes før vi vet om uttaket blir godkjent. De to avviste uttakene teller derfor, og kunden får ikke ta ut penger etter innskuddet. Telleren skal bare økes når <code>super().ta_ut()<\/code> lykkes.<\/p>", "output": "BankKonto 1000 opprettet for Kari\nIkke nok penger\nIkke nok penger\nSatt inn 500 kr. Saldo: 500 kr\nMaks antall uttak nådd"}, {"type": "Hva skrives ut", "title": "Overstyring som utvider superklassen", "prompt": "Hva skrives ut når <code>e.vis_info()<\/code> kjøres? Beskriv hvilke metoder som kjøres, og i hvilken rekkefølge.", "code": "class Bil:\n    def __init__(self, merke):\n        self.merke = merke\n\n    def vis_info(self):\n        print(f\"Type: {type(self).__name__}\")\n        print(f\"Merke: {self.merke}\")\n\n\nclass Elbil(Bil):\n    def __init__(self, merke, rekkevidde):\n        super().__init__(merke)\n        self.rekkevidde = rekkevidde\n\n    def vis_info(self):\n        super().vis_info()\n        print(f\"Rekkevidde: {self.rekkevidde} km\")\n\n\ne = Elbil(\"Polestar\", 500)\ne.vis_info()", "run": true, "answer": "<ol><li><code>Elbil.vis_info<\/code> kjøres, fordi den overstyrer metoden i <code>Bil<\/code>.<\/li><li>Den kaller først <code>super().vis_info()<\/code>, altså <code>Bil.vis_info<\/code>, med samme <code>self<\/code>. <code>type(self).__name__<\/code> er derfor «Elbil», selv om koden står i <code>Bil<\/code>.<\/li><li>Tilbake i <code>Elbil.vis_info<\/code> skrives rekkevidden ut.<\/li><\/ol>", "output": "Type: Elbil\nMerke: Polestar\nRekkevidde: 500 km"}, {"type": "Tegn modell", "title": "UML fra kode", "prompt": "Tegn et UML-klassediagram for koden. Ta med attributter med riktige symboler (−, #, +), metoder, understreking av klassevariabel, arv og relasjonen mellom <code>Kunde<\/code> og <code>Medlemskap<\/code>.", "code": "class Kunde:\n    def __init__(self, navn):\n        self.__navn = navn\n        self.medlemskap = []\n\n\nclass Medlemskap:\n    neste_id = 1\n\n    def __init__(self, kunde):\n        self.__id = Medlemskap.neste_id\n        Medlemskap.neste_id += 1\n        self._pris = 500\n        self.kunde = kunde\n        kunde.medlemskap.append(self)\n\n    def betal(self):\n        print(f\"Betalt {self._pris} kr\")\n\n\nclass Studentmedlemskap(Medlemskap):\n    rabatt = 0.5\n\n    def betal(self):\n        print(f\"Betalt {self._pris * Studentmedlemskap.rabatt} kr\")", "answer": "<ul><li><b>Kunde<\/b>: − navn, + medlemskap: list.<\/li><li><b>Medlemskap<\/b>: + <u>neste_id: int<\/u> (understreket), − id: int, # pris: int, + kunde: Kunde; + betal().<\/li><li><b>Studentmedlemskap<\/b>: + <u>rabatt: float<\/u>; + betal() (overstyrt).<\/li><li>Arv: hul trekantpil fra Studentmedlemskap til Medlemskap.<\/li><li>Assosiasjon: linje mellom Kunde og Medlemskap med multiplisitet 1 (Kunde) og 0..* (Medlemskap).<\/li><\/ul>"}, {"type": "Kort svar", "title": "Er en eller har en", "prompt": "Avgjør om forholdet bør modelleres med arv eller med et attributt, og begrunn: a) Lærer og Person, b) Skole og Elev, c) BSUKonto og BankKonto, d) Bil og Hjul.", "answer": "<ul><li>a) Arv: en lærer <em>er en<\/em> person.<\/li><li>b) Attributt: en skole <em>har<\/em> elever (liste med elever).<\/li><li>c) Arv: en BSU-konto <em>er en<\/em> bankkonto.<\/li><li>d) Attributt: en bil <em>har<\/em> hjul.<\/li><\/ul>"}, {"type": "Fyll inn", "title": "Ungdomskonto med uttaksgrense", "prompt": "<code>Ungdomskonto<\/code> arver fra <code>BankKonto<\/code> (se oppgave 32). Man kan ta ut maks 500 kr om gangen. Fyll inn det som mangler, og bruk superklassens metode der det passer.", "code": "class Ungdomskonto(BankKonto):\n    maks_uttak_per_gang = 500\n\n    def ta_ut(self, belop):\n        if ____:\n            print(\"Maks 500 kr per uttak\")\n            return False\n        return ____", "solution": "class Ungdomskonto(BankKonto):\n    maks_uttak_per_gang = 500\n\n    def ta_ut(self, belop):\n        if belop > Ungdomskonto.maks_uttak_per_gang:\n            print(\"Maks 500 kr per uttak\")\n            return False\n        return super().ta_ut(belop)", "answer": "<p>Grensen sjekkes først. Er beløpet innenfor, gjenbrukes saldokontrollen i <code>BankKonto<\/code> via <code>super().ta_ut(belop)<\/code>, og returverdien sendes videre.<\/p>"}, {"type": "Hva skrives ut", "title": "Klassevariabel endret underveis", "prompt": "Hva skrives ut? Forklar hvorfor resultatet blir forskjellig for <code>a<\/code> og <code>b<\/code> på siste linje.", "code": "class Spiller:\n    maks_liv = 3\n\n    def __init__(self, navn):\n        self.navn = navn\n\n\na = Spiller(\"A\")\nb = Spiller(\"B\")\nprint(a.maks_liv, b.maks_liv)\nSpiller.maks_liv = 5\nprint(a.maks_liv, b.maks_liv)\na.maks_liv = 10\nprint(a.maks_liv, b.maks_liv, Spiller.maks_liv)", "run": true, "answer": "<p>Når klassevariabelen endres via <code>Spiller.maks_liv<\/code>, gjelder det alle objekter. <code>a.maks_liv = 10<\/code> lager derimot en instansvariabel bare i <code>a<\/code>, som skygger for klassevariabelen. <code>b<\/code> og klassen har fortsatt 5.<\/p>", "output": "3 3\n5 5\n10 5 5"}, {"type": "Finn feilen", "title": "self sendt med til super()", "prompt": "Hvilken feilmelding gir koden, og hvorfor? Rett feilen.", "code": "class BankKonto:\n    neste_kontonr = 1000\n\n    def __init__(self, eier):\n        self.eier = eier\n        self.kontonummer = BankKonto.neste_kontonr\n        BankKonto.neste_kontonr += 1\n        self._saldo = 0\n        print(f\"BankKonto {self.kontonummer} opprettet for {eier}\")\n\n    def sett_inn(self, belop):\n        if belop <= 0:\n            print(\"Ugyldig beløp\")\n        else:\n            self._saldo += belop\n            print(f\"Satt inn {belop} kr. Saldo: {self._saldo} kr\")\n\n    def ta_ut(self, belop):\n        if belop > self._saldo:\n            print(\"Ikke nok penger\")\n            return False\n        self._saldo -= belop\n        print(f\"Tatt ut {belop} kr. Saldo: {self._saldo} kr\")\n        return True\n\nclass SpareKonto(BankKonto):\n    def __init__(self, eier):\n        super().__init__(self, eier)\n\n\ns = SpareKonto(\"Kari\")", "run": true, "solution": "        super().__init__(eier)", "answer": "<p><code>super().__init__<\/code> får <code>self<\/code> automatisk. Når vi sender med <code>self<\/code> i tillegg, får <code>BankKonto.__init__<\/code> ett argument for mye, og vi får <code>TypeError<\/code>.<\/p>", "output": "TypeError: BankKonto.__init__() takes 2 positional arguments but 3 were given"}, {"type": "Skriv kode", "title": "Subklassen Lydbok", "prompt": "Bruk klassen <code>Bok<\/code> fra oppgave 40. Skriv subklassen <code>Lydbok<\/code> som i tillegg har attributtet <code>minutter<\/code>. Lydbøker kan lånes av mange samtidig: overstyr <code>lan_ut()<\/code> slik at den alltid skriver «<i>tittel<\/i> er lånt ut (lydbok)» uten å sjekke <code>utlant<\/code>.", "solution": "class Lydbok(Bok):\n    def __init__(self, tittel, forfatter, minutter):\n        super().__init__(tittel, forfatter)\n        self.minutter = minutter\n\n    def lan_ut(self):\n        print(f\"{self.tittel} er lånt ut (lydbok)\")", "answer": "<p>Se etter: arv med <code>(Bok)<\/code>, <code>super().__init__<\/code> med riktige argumenter, den nye instansvariabelen og en overstyrt <code>lan_ut<\/code>. <code>lever()<\/code> arves uendret.<\/p>"}, {"type": "Forklar koden", "title": "Kan vi lure banken?", "prompt": "Hva skrives ut? Forklar hvorfor saldoen ikke ble 1 000 000, selv om det ikke kom noen feilmelding.", "code": "class Konto:\n    def __init__(self):\n        self.__saldo = 100\n\n    def hent_saldo(self):\n        return self.__saldo\n\n\nk = Konto()\nk.__saldo = 1000000\nprint(k.hent_saldo())\nprint(k._Konto__saldo)", "run": true, "answer": "<p>Inne i klassen blir <code>self.__saldo<\/code> omdøpt til <code>self._Konto__saldo<\/code> (name mangling). <code>k.__saldo = 1000000<\/code> utenfor klassen blir ikke omdøpt, så det lager bare et nytt, ubrukt attributt. Den ekte saldoen er uendret. Siste linje viser at attributtet likevel kan nås med det omdøpte navnet: Python beskytter med konvensjoner, ikke med tvang.<\/p>", "output": "100\n100"}, {"type": "Skriv kode", "title": "Tester med assert", "prompt": "Skriv to tester med <code>assert<\/code> for <code>BankKonto<\/code> (se oppgave 32): a) to kontoer får ulike kontonumre, b) et uttak som er større enn saldoen avvises og saldoen er uendret. Legg testene der de ikke kjøres når fila importeres.", "solution": "def test_unike_kontonumre():\n    k1 = BankKonto(\"Ola\")\n    k2 = BankKonto(\"Kari\")\n    assert k1.kontonummer != k2.kontonummer, \"Kontonumrene er like\"\n\n\ndef test_for_stort_uttak():\n    k = BankKonto(\"Ola\")\n    k.sett_inn(100)\n    assert k.ta_ut(500) is False, \"Uttaket skulle vært avvist\"\n    assert k._saldo == 100, \"Saldoen skulle vært uendret\"\n\n\nif __name__ == \"__main__\":\n    test_unike_kontonumre()\n    test_for_stort_uttak()\n    print(\"Alle tester bestått\")", "answer": "<p>Test at numrene er <em>ulike<\/em>, ikke at de har bestemte verdier: klassevariabelen deles av alle tester, så faste verdier avhenger av rekkefølgen testene kjøres i.<\/p>"}, {"type": "Fyll inn", "title": "__str__", "prompt": "Fyll inn metoden slik at <code>print(k)<\/code> skriver ut f.eks. <code>Konto 1000 (Kari): 250 kr<\/code>. Hva er forskjellen på å <em>returnere<\/em> og å <em>skrive ut<\/em> teksten?", "code": "class Konto:\n    def __init__(self, nr, eier, saldo):\n        self.nr = nr\n        self.eier = eier\n        self.saldo = saldo\n\n    def ____(self):\n        ____\n\n\nk = Konto(1000, \"Kari\", 250)\nprint(k)", "solution": "    def __str__(self):\n        return f\"Konto {self.nr} ({self.eier}): {self.saldo} kr\"", "answer": "<p><code>__str__<\/code> skal <b>returnere<\/b> en tekst; <code>print<\/code> bruker den teksten. Hvis metoden bare skriver ut og ikke returnerer noe, får vi <code>TypeError<\/code>, fordi <code>__str__<\/code> da returnerer <code>None<\/code>.<\/p>"}, {"type": "Kort svar", "title": "Hvorfor arv?", "prompt": "Nevn to fordeler med arv. Forklar også hva som kan gå galt hvis en subklasse kopierer koden fra superklassen i stedet for å bruke <code>super()<\/code>.", "answer": "<ul><li>Gjenbruk: felles kode (f.eks. saldokontroll) skrives én gang.<\/li><li>Polymorfisme: objekter av ulike subklasser kan brukes likt, f.eks. i samme liste.<\/li><li>Lettere vedlikehold: en feilretting i superklassen gjelder alle subklassene.<\/li><\/ul><p>Kopiert kode må rettes flere steder. Hvis man f.eks. legger til kontroll av negative beløp i <code>BankKonto<\/code>, får ikke subklassen med kopiert kode den nye kontrollen.<\/p>"}, {"type": "Hva skrives ut", "title": "Konstruktørkjede i tre nivåer", "prompt": "Hva skrives ut når siste linje kjøres? Forklar rekkefølgen.", "code": "class A:\n    def __init__(self):\n        print(\"A start\")\n        self.x = 1\n        print(\"A slutt\")\n\n\nclass B(A):\n    def __init__(self):\n        print(\"B start\")\n        super().__init__()\n        self.x += 10\n        print(\"B slutt\")\n\n\nclass C(B):\n    def __init__(self):\n        print(\"C start\")\n        super().__init__()\n        print(\"C slutt, x =\", self.x)\n\n\nobj = C()", "run": true, "answer": "<p>Hver konstruktør skriver sin første linje, og kaller så superklassen før den fortsetter. Kallene «går ned» til <code>A<\/code> og fullføres i motsatt rekkefølge: A, så B, så C. <code>x<\/code> settes til 1 i <code>A<\/code> og økes til 11 i <code>B<\/code>.<\/p>", "output": "C start\nB start\nA start\nA slutt\nB slutt\nC slutt, x = 11"}], "B": [["Klasser, objekter og konstruktør", 4], ["Klassevariabler og innkapsling", 5], ["Arv, super() og polymorfisme", 6], ["Modellering, testing og dokumentasjon", 5], ["Relasjoner mellom klasser", 5], ["Dunder-metoder", 5]]};
+const MC = DATA.MC, T = DATA.T;
+const KEY = "oop-rep-v2";
+let st = {mc:{}, ans:{}, done:{}, open:{}, filter:"Alle"};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) st = Object.assign(st, s); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const KW = /^(class|def|return|if|elif|else|for|in|while|import|from|as|pass|None|True|False|and|or|not|is|try|except|raise|assert|lambda|self|super|print|isinstance|type)$/;
+function hlLine(line) {
+  const re = /(#.*$)|([fF]?"""[^]*?"""|[fF]?"(?:\\.|[^"\\])*"|[fF]?'(?:\\.|[^'\\])*')|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_][A-Za-z_0-9]*)\b/g;
+  let out = "", last = 0, m, prevDef = false;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index)); last = re.lastIndex;
+    if (m[1]) out += '<span class="c">' + esc(m[1]) + '</span>';
+    else if (m[2]) out += '<span class="s">' + esc(m[2]) + '</span>';
+    else if (m[3]) out += '<span class="n">' + esc(m[3]) + '</span>';
+    else {
+      const w = m[4];
+      if (prevDef) { out += '<span class="f">' + esc(w) + '</span>'; prevDef = false; continue; }
+      if (KW.test(w)) { out += '<span class="k">' + esc(w) + '</span>'; prevDef = (w === "def" || w === "class"); }
+      else out += esc(w);
+    }
+  }
+  return out + esc(line.slice(last));
+}
+const codeBlock = src => '<pre class="code">' + src.split("\n").map((l, i) => '<span class="l" data-n="' + (i + 1) + '">' + (hlLine(l) || " ") + '</span>').join("") + '</pre>';
+
+const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+const q = i => st.mc[i] || (st.mc[i] = {sel: [], status: "", tries: 0});
+function mcCard(m, i) {
+  const s = st.mc[i] || {sel: [], status: "", tries: 0};
+  const multi = m.a.length > 1, locked = s.status === "right" || s.status === "shown";
+  const opts = m.o.map((o, j) => {
+    let cls = "opt" + (multi ? " multi" : "");
+    if (locked && m.a.includes(j)) cls += " right";
+    else if (locked && s.sel.includes(j)) cls += " wrong";
+    else if (s.status === "wrong" && s.sel.includes(j)) cls += "";
+    return '<button class="' + cls + '" data-q="' + i + '" data-j="' + j + '" aria-pressed="' + s.sel.includes(j) + '"' + (locked ? " disabled" : "") + '><span class="box"></span><b>' + "ABCD"[j] + '</b><span>' + o + '</span></button>';
+  }).join("");
+  const note = multi ? '<span class="note">Flere svar er riktige – velg alle som stemmer</span>' : '<span class="note one">Velg ett svar</span>';
+  let fb = "", btns = "";
+  if (s.status === "right") fb = '<div class="fb"><b>Riktig' + (s.tries > 1 ? " (forsøk " + s.tries + ")" : "") + '. </b>' + m.f + '</div>';
+  else if (s.status === "shown") fb = '<div class="fb no"><b>Fasit: ' + m.a.map(j => "ABCD"[j]).join(" og ") + '. </b>' + m.f + '</div>';
+  else {
+    if (s.status === "wrong") {
+      let msg = "Ikke riktig. Prøv igjen.";
+      if (multi) {
+        const hit = s.lastSel.filter(j => m.a.includes(j)).length, bad = s.lastSel.length - hit;
+        msg = "Ikke helt riktig: du valgte " + hit + " av " + m.a.length + " riktige svar" + (bad ? " og " + bad + " feil" : "") + ". Prøv igjen.";
+      }
+      fb = '<div class="fb no"><b>' + msg + '</b></div>';
+    }
+    btns = '<div class="row"><button class="btn main" data-check="' + i + '"' + (s.sel.length ? "" : " disabled") + '>Sjekk svaret</button>' +
+      (s.status === "wrong" ? '<button class="btn" data-show="' + i + '">Vis fasit</button>' : "") + '</div>';
+  }
+  return '<article class="card" id="q' + (i + 1) + '"><div class="head"><span class="num">' + (i + 1) + '</span><span class="type">Flervalg</span></div><p class="q">' + m.q + '</p>' + (m.code ? codeBlock(m.code) : "") + note + '<div class="opts">' + opts + '</div>' + btns + fb + '</article>';
+}
+function blockSum(from, n) {
+  let right = 0, done = 0;
+  for (let i = from; i < from + n; i++) { const s = st.mc[i]; if (!s) continue; if (s.status === "right") right++; if (s.status === "right" || s.status === "shown") done++; }
+  if (done < n) return "";
+  return '<div class="sum" aria-live="polite"><b>' + right + ' av ' + n + ' riktige</b></div>';
+}
+function renderMC() {
+  let html = "", i = 0;
+  DATA.B.forEach(([name, n], b) => {
+    for (let k = 0; k < n; k++) html += mcCard(MC[i + k], i + k);
+    html += blockSum(i, n);
+    i += n;
+  });
+  document.getElementById("mcList").innerHTML = html;
+}
+
+const TYPES = ["Alle"].concat([...new Set(T.map(t => t.type))]);
+function renderFilters() {
+  document.getElementById("filters").innerHTML = TYPES.map(t => {
+    const n = t === "Alle" ? T.length : T.filter(x => x.type === t).length;
+    return '<button class="chip" aria-pressed="' + (st.filter === t) + '" data-f="' + esc(t) + '">' + esc(t) + ' (' + n + ')</button>';
+  }).join("");
+}
+
+function renderTasks() {
+  const list = T.map((t, i) => ({t, i})).filter(x => st.filter === "Alle" || x.t.type === st.filter);
+  document.getElementById("tList").innerHTML = list.length ? list.map(({t, i}) => {
+    const n = i + MC.length + 1, open = !!st.open[i];
+    const sol = open ? '<div class="sol"><h4>Løsningsforslag</h4>' + t.answer +
+      (t.solution ? '<h4>Kode</h4>' + codeBlock(t.solution) : "") +
+      (t.output !== undefined ? '<h4>Utskrift når koden kjøres</h4><pre class="out">' + esc(t.output) + '</pre>' : "") + '</div>' : "";
+    return '<article class="card" id="o' + n + '"><div class="head"><span class="num">' + n + '</span><span class="type">' + esc(t.type) + '</span></div>' +
+      '<h3 style="margin-top:8px">' + esc(t.title) + '</h3><p class="q">' + t.prompt + '</p>' + (t.code ? codeBlock(t.code) : "") +
+      '<label class="lbl" for="a' + i + '">Ditt svar</label><textarea id="a' + i + '" data-i="' + i + '" spellcheck="false">' + esc(st.ans[i] || "") + '</textarea>' +
+      '<div class="row"><button class="btn' + (open ? "" : " main") + '" data-s="' + i + '" aria-expanded="' + open + '">' + (open ? "Skjul løsningsforslag" : "Vis løsningsforslag") + '</button>' +
+      '<label class="done"><input type="checkbox" data-d="' + i + '"' + (st.done[i] ? " checked" : "") + '> Jeg fikk det til</label></div>' + sol + '</article>';
+  }).join("") : '<p class="empty">Ingen oppgaver av denne typen.</p>';
+}
+
+function renderScore() {
+  const vals = Object.values(st.mc);
+  const right = vals.filter(s => s.status === "right").length;
+  const first = vals.filter(s => s.status === "right" && s.tries === 1).length;
+  document.getElementById("mcScore").textContent = right + " / " + MC.length;
+  document.getElementById("mcSub").textContent = "riktige i flervalg · " + first + " på første forsøk";
+  document.getElementById("mcBar").style.width = (100 * right / MC.length) + "%";
+  const done = Object.values(st.done).filter(Boolean).length;
+  document.getElementById("tScore").textContent = done + " / " + T.length;
+  document.getElementById("tBar").style.width = (100 * done / T.length) + "%";
+}
+
+function show(v) {
+  if (!["flervalg", "oppgaver", "lever"].includes(v)) v = "flervalg";
+  if (v === "lever") renderResult();
+  for (const id of ["flervalg", "oppgaver", "lever"]) {
+    document.getElementById("v-" + id).hidden = id !== v;
+    document.getElementById("tab-" + id).setAttribute("aria-selected", id === v);
+  }
+}
+const route = () => show((location.hash || "#flervalg").slice(1));
+
+document.querySelector("nav.tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (b) { location.hash = b.dataset.v; route(); window.scrollTo({top: 0}); }
+});
+document.getElementById("mcList").addEventListener("click", e => {
+  const o = e.target.closest(".opt"), c = e.target.closest("[data-check]"), sh = e.target.closest("[data-show]");
+  let id = null;
+  if (o && !o.disabled) {
+    const i = +o.dataset.q, j = +o.dataset.j, s = q(i), m = MC[i];
+    if (m.a.length > 1) s.sel = s.sel.includes(j) ? s.sel.filter(x => x !== j) : s.sel.concat(j);
+    else s.sel = [j];
+    id = i;
+  } else if (c) {
+    const i = +c.dataset.check, s = q(i);
+    if (!s.sel.length) return;
+    s.tries++; s.lastSel = s.sel.slice();
+    s.status = same(s.sel, MC[i].a) ? "right" : "wrong";
+    id = i;
+  } else if (sh) {
+    const i = +sh.dataset.show; q(i).status = "shown"; id = i;
+  } else return;
+  save(); renderMC(); renderScore();
+  const btn = document.querySelector('#q' + (id + 1) + (o ? ' [data-j="' + o.dataset.j + '"]' : ' .fb'));
+  if (btn && o) btn.focus({preventScroll: true});
+});
+document.getElementById("filters").addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  st.filter = b.dataset.f; save(); renderFilters(); renderTasks();
+});
+const tl = document.getElementById("tList");
+tl.addEventListener("click", e => {
+  const b = e.target.closest("[data-s]");
+  if (!b) return;
+  const i = b.dataset.s; st.open[i] = !st.open[i]; save(); renderTasks();
+  const el = document.getElementById("o" + (+i + MC.length + 1)); if (el) el.scrollIntoView({block: "nearest"});
+});
+tl.addEventListener("input", e => { const t = e.target.closest("textarea"); if (t) { st.ans[t.dataset.i] = t.value; save(); } });
+tl.addEventListener("change", e => { const c = e.target.closest("[data-d]"); if (c) { st.done[c.dataset.d] = c.checked; save(); renderScore(); } });
+
+const rb = document.getElementById("reset");
+let armed = false, timer;
+rb.addEventListener("click", () => {
+  if (!armed) { armed = true; rb.textContent = "Trykk igjen for å slette alt"; timer = setTimeout(() => { armed = false; rb.textContent = "Start på nytt"; }, 4000); return; }
+  clearTimeout(timer); armed = false; rb.textContent = "Start på nytt";
+  st = {mc:{}, ans:{}, done:{}, open:{}, filter:"Alle", navn: st.navn || ""}; save(); renderMC(); renderFilters(); renderTasks(); renderScore();
+});
+
+function resultText() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const L = [];
+  L.push("REPETISJON OOP – RESULTAT");
+  L.push("Navn: " + ((st.navn || "").trim() || "(ikke fylt inn)"));
+  L.push("Dato: " + p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear() + " kl. " + p(d.getHours()) + ":" + p(d.getMinutes()));
+  L.push("");
+  const vals = MC.map((m, i) => st.mc[i] || {status: "", tries: 0});
+  const right = vals.filter(s => s.status === "right").length;
+  const first = vals.filter(s => s.status === "right" && s.tries === 1).length;
+  L.push("DEL A – FLERVALG: " + right + " av " + MC.length + " riktige (" + first + " på første forsøk)");
+  let i = 0;
+  DATA.B.forEach(([, n]) => {
+    let r = 0, done = 0;
+    for (let k = i; k < i + n; k++) { if (vals[k].status === "right") r++; if (vals[k].status === "right" || vals[k].status === "shown") done++; }
+    L.push("  Spørsmål " + (i + 1) + "–" + (i + n) + ": " + r + " av " + n + " riktige" + (done < n ? " (" + (n - done) + " ikke ferdig)" : ""));
+    i += n;
+  });
+  const list = f => vals.map((s, k) => f(s) ? k + 1 : null).filter(Boolean).join(", ") || "ingen";
+  L.push("  Fasit vist: " + list(s => s.status === "shown"));
+  L.push("  Ikke besvart: " + list(s => s.status !== "right" && s.status !== "shown"));
+  L.push("");
+  const nB = MC.length + 1;
+  const done = T.map((t, k) => st.done[k] ? k + nB : null).filter(Boolean);
+  L.push("DEL B – OPPGAVER: fikk til " + done.length + " av " + T.length);
+  L.push("  Fikk til: " + (done.join(", ") || "ingen"));
+  if (document.getElementById("medSvar").checked) {
+    const svar = T.map((t, k) => ({t, k, a: (st.ans[k] || "").trim()})).filter(x => x.a);
+    L.push("");
+    L.push("SVAR I DEL B (" + svar.length + (svar.length === 1 ? " oppgave" : " oppgaver") + " besvart)");
+    svar.forEach(({t, k, a}) => { L.push(""); L.push("Oppgave " + (k + nB) + ": " + t.title + (st.done[k] ? " [fikk til]" : "")); L.push(a); });
+  }
+  return L.join("\n");
+}
+function renderResult() { document.getElementById("resultat").value = resultText(); }
+const navn = document.getElementById("navn");
+navn.value = st.navn || "";
+navn.addEventListener("input", () => { st.navn = navn.value; save(); renderResult(); });
+document.getElementById("medSvar").addEventListener("change", renderResult);
+document.getElementById("kopier").addEventListener("click", async () => {
+  const msg = document.getElementById("kopiert");
+  if (!(st.navn || "").trim()) { msg.textContent = "Skriv navnet ditt først."; navn.focus(); return; }
+  renderResult();
+  const ta = document.getElementById("resultat");
+  try { await navigator.clipboard.writeText(ta.value); msg.textContent = "Kopiert! Lim inn i innleveringen."; }
+  catch (e) { ta.focus(); ta.select(); msg.textContent = "Kunne ikke kopiere automatisk. Teksten er merket – trykk Ctrl+C (Cmd+C på Mac)."; }
+});
+
+window.addEventListener("hashchange", route);
+renderMC(); renderFilters(); renderTasks(); renderScore(); route();
+}
+</script>
+</body>
+</html>
